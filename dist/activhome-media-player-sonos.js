@@ -1,7 +1,9 @@
-// Activhome Media Player Sonos - v0.1.22
+// Activhome Media Player Sonos - v0.1.23
+// CHANGELOG v0.1.23 : correctif éditeur visuel vide avec les versions récentes de
+// Home Assistant (zone de dessin de l'éditeur créée dès sa construction).
 // Favoris Sonos : navigateur Activhome unique sur toutes les plateformes.
 (() => {
-  const VERSION = "0.1.22";
+  const VERSION = "0.1.23";
 
   function fireEvent(node, type, detail = {}, options = {}) {
     const ev = new CustomEvent(type, {
@@ -1458,6 +1460,12 @@
   }
 
   class ActivhomeMediaPlayerCardEditor extends HTMLElement {
+    constructor() {
+      super();
+      // v0.1.23 : zone de dessin créée tout de suite, quel que soit l'ordre d'appel de HA
+      this.attachShadow({ mode: "open" });
+    }
+
     set hass(hass) {
       this._hass = hass;
       if (this._form) {
@@ -1508,6 +1516,7 @@
 
     _ensure() {
       if (this._rendered) return;
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       this._rendered = true;
       this.shadowRoot.innerHTML = `
         <style>
